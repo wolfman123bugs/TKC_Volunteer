@@ -1,0 +1,54 @@
+https://script.google.com/macros/s/AKfycbyoDMNJ7ch4yuQ9kI4zCEPC5UH5Znro21x5dAKoOQS5cFQ2IIPBfz-D-o2modOXoGDg/exec
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>QR Check-In</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; padding: 2em; }
+    input, button { margin: 0.5em; padding: 0.5em; font-size: 1em; }
+    #success { color: green; font-weight: bold; display: none; }
+  </style>
+</head>
+<body>
+  <h1>Check-In Portal</h1>
+  <p>Location ID: <span id="location"></span></p>
+  <input type="text" id="userID" placeholder="Scan or enter your User ID">
+  <br>
+  <button onclick="submitCheckin()">Submit</button>
+  <p id="success">✅ Check-in recorded!</p>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const locationID = params.get('loc') || "UNKNOWN";
+    document.getElementById('location').textContent = locationID;
+
+    async function submitCheckin() {
+      const userID = document.getElementById('userID').value.trim();
+      if (!userID) return alert("Please enter your User ID.");
+
+      const payload = {
+        user_id: userID,
+        location_id: locationID,
+        timestamp_utc: new Date().toISOString(),
+        device_id: navigator.userAgent
+      };
+
+      const endpoint = "https://script.google.com/macros/s/AKfycbyoDMNJ7ch4yuQ9kI4zCEPC5UH5Znro21x5dAKoOQS5cFQ2IIPBfz-D-o2modOXoGDg/exec";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        document.getElementById('success').style.display = 'block';
+      } else {
+        alert("Error: " + (data.error || "Unable to record check-in."));
+      }
+    }
+  </script>
+</body>
+</html>
